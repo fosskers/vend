@@ -123,7 +123,7 @@ a populated `vendored/' directory already."
 
 ;; `cwd` is where `vend` is being run from, and `target` is the path to the
 ;; `vendored` dir.
-(defun work (cwd target &key focus)
+(defun work (cwd target &key focii)
   "Recursively perform a git clone on every detected dependency."
   (let* ((graph    (g:make-graph))
          (cloned   (make-hash-table))
@@ -163,7 +163,7 @@ a populated `vendored/' directory already."
                    (setf (gethash dep cloned) t)
                    (dolist (leaf (unique-leaves (apply #'g:subgraph graph top)))
                      (recurse top leaf))))))
-      (cond ((not focus)
+      (cond ((null focii)
              (let* ((top  (scan-systems! graph (root-asd-files cwd)))
                     (root (t:transduce (t:comp (t:map #'get-parent)
                                                #'t:unique)
@@ -172,8 +172,9 @@ a populated `vendored/' directory already."
                (setf (gethash root cloned) t)
                (dolist (leaf (unique-leaves graph))
                  (recurse top leaf))))
-            (t (let ((kw (into-keyword focus)))
-                 (recurse (list kw) kw)))))))
+            (t (let ((kws (t:transduce (t:map #'into-keyword) #'t:cons focii)))
+                 (dolist (kw kws)
+                   (recurse kws kw))))))))
 
 #+nil
 (let* ((cwd #p"/home/colin/code/common-lisp/vend/")
@@ -183,7 +184,7 @@ a populated `vendored/' directory already."
 #+nil
 (let* ((cwd #p"/home/colin/code/common-lisp/vend/")
        (dir (f:ensure-directory (f:join cwd "vendored"))))
-  (work cwd dir :focus "arrow-macros"))
+  (work cwd dir :focii '("arrow-macros")))
 
 ;; --- Project Initialization --- ;;
 
@@ -237,7 +238,7 @@ a populated `vendored/' directory already."
 Commands:
   check  [focus] - Check your dependencies for issues
   eval   [sexps] - Evaluate SEXPs in the current project
-  get            - Download all project dependencies into 'vendored/'
+  get    [focus] - Download all project dependencies into 'vendored/'
   graph  [focus] - Visualise a graph of transitive project dependencies
   init   [name]  - Create a minimal project skeleton
   repl   [args]  - Start a Lisp session with only your vendored ASDF systems
@@ -254,7 +255,7 @@ Flags:
     ("--version" 0 (format t "0.3.3~%"))
     ("check"  1 (vend/check :focus (cadr 1)) :stop)
     ("eval"   1 (vend/eval (cdr 1)) :stop)
-    ("get"    0 (vend/get))
+    ("get"    1 (vend/get (cdr 1)) :stop)
     ("graph"  1 (vend/graph :focus (cadr 1)) :stop)
     ("init"   1 (vend/init (cadr 1)) :stop)
     ("repl"   1 (vend/repl (cdr 1)) :stop)
@@ -264,7 +265,7 @@ Flags:
 (defun vend/help ()
   (princ +help+))
 
-(defun vend/get ()
+(defun vend/get (focii)
   "Download all dependencies."
   (let* ((cwd (ext:getcwd))
          (dir (f:ensure-directory (f:join cwd "vendored")))
@@ -273,7 +274,7 @@ Flags:
     (handler-bind ((error (lambda (c)
                             (format t "~a~%" c)
                             (ext:quit 1))))
-      (work cwd dir))
+      (work cwd dir :focii focii))
     (vlog "Done.")))
 
 (defun vend/test (args &key (dir (ext:getcwd)))
