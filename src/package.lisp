@@ -17,13 +17,34 @@
   "A shorthand for declaiming function types."
   `(declaim (ftype ,type ,name)))
 
-(deftype -> (a b &rest args)
+(deftype -> (a &rest args)
   "A shorthand for function types."
   (if (null args)
-      `(function (,a) ,b)
+      `(function () ,a)
       (let ((argz (butlast args))
             (res (car (last args))))
-        `(function (,a ,b ,@argz) ,res))))
+        `(function (,a ,@argz) ,res))))
+
+;; --- Containers --- ;;
+
+(defun empty? (col)
+  "Is this collection, whatever is it, empty?"
+  (etypecase col
+    (array (zerop (length col)))
+    (list  (null col))))
+
+#+nil
+(empty? '(1 2))
+#+nil
+(empty? '())
+#+nil
+(empty? "hi!")
+#+nil
+(empty? "")
+#+nil
+(empty? #(1 2 3))
+#+nil
+(empty? #())
 
 ;; --- Strings --- ;;
 

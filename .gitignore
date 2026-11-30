@@ -3,3 +3,4 @@
 *.fasl
 deps.dot
 vend
+.vend-registry

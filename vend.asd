@@ -7,6 +7,7 @@
   :serial t
   :components ((:module "src"
                 :components ((:file "package")
+                             (:file "config")
                              (:file "registry")
                              (:file "asd")
                              (:file "vend"))))
