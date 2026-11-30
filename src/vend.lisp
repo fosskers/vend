@@ -123,8 +123,12 @@ a populated `vendored/' directory already."
 
 (defun work (cwd target)
   "Recursively perform a git clone on every detected dependency."
-  (let ((graph  (g:make-graph))
-        (cloned (make-hash-table)))
+  (let* ((graph    (g:make-graph))
+         (cloned   (make-hash-table))
+         (override (relevant-registry-override))
+         (sources  (if (not override)
+                       +sources+
+                       (concatenate 'list (registry-overrides override) +sources+))))
     (labels ((unique-leaves (g)
                (t:transduce (t:comp (t:map (lambda (leaf) (or (get-parent leaf) leaf)))
                                     #'t:unique
@@ -135,7 +139,7 @@ a populated `vendored/' directory already."
                             #'t:cons (g:leaves g)))
              (recurse (top dep)
                (unless (gethash dep cloned)
-                 (let* ((url  (getf +sources+ dep))
+                 (let* ((url  (getf sources dep))
                         (path (f:ensure-string (f:join target (keyword->string dep)))))
                    (cond
                      ;; We've already cloned this repository. But note that we
@@ -167,7 +171,7 @@ a populated `vendored/' directory already."
           (recurse top leaf))))))
 
 #++
-(let* ((cwd #p"/home/colin/code/common-lisp/cl-tuition/")
+(let* ((cwd #p"/home/colin/code/common-lisp/vend/")
        (dir (f:ensure-directory (f:join cwd "vendored"))))
   (work cwd dir))
 

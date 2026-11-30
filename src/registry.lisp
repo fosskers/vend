@@ -148,6 +148,8 @@ map back to the parent, such that later only one git clone is performed.")
   "Hard-coded dependency lists for packages known to use Package Inferred Systems.")
 
 ;; TODO: 2024-01-11 Make this a HashTable.
+;;
+;; 2026-11-30 It hasn't mattered yet.
 (defparameter +sources+
   '(:3b-bmfont       "https://github.com/3b/3b-bmfont.git"
     :3b-hdr          "https://github.com/3b/3b-hdr.git"
