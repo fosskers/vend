@@ -5,6 +5,7 @@
 #### Added
 
 - Support for `NO_COLOR`. Set to `1`, `true`, or `yes` to disable all coloured output.
+- Support for custom registry overrides. See the README.
 
 ## 0.3.3 (2026-04-25)
 

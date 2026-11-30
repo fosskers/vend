@@ -41,6 +41,9 @@ It's time for some peace of mind.
   - [[#vend-test][vend test]]
     - [[#setup][Setup]]
     - [[#integrations][Integrations]]
+- [[#customization][Customization]]
+  - [[#environment-variables][Environment Variables]]
+  - [[#custom-package-registries][Custom Package Registries]]
 - [[#ci-integration][CI Integration]]
 - [[#coverage][Coverage]]
 - [[#compiler-compatibility][Compiler Compatibility]]
@@ -399,6 +402,35 @@ naive =(asdf:test-system :foo)= call. However, this will not yield the correct
 error code to the terminal in the event of test failures.
 
 If you desire integration with libraries not listed here, please [[https://github.com/fosskers/vend/issues][open an Issue]].
+* Customization
+
+** Environment Variables
+
+| Variable | Values       | Effect                        |
+|----------+--------------+-------------------------------|
+| =NO_COLOR= | 1, true, yes | Disables all coloured output. |
+
+** Custom Package Registries
+
+=vend= has a built-in list of all its known Lisp projects. You can supplement or
+override the entries in this list yourself without needing to wait for =vend=
+itself to update by specifying a global override file or a project-local
+override file.
+
+- Global override: =$XDG_CONFIG_HOME/vend/registry= (default: =/home/you/.config/vend/registry=)
+- Project-local override: =.vend-registry= at the project root
+
+The file format is as follows:
+
+#+begin_example
+foo http://github.com/alice/foo.git
+bar http://github.com/bob/bar.git
+baz http://github.com/carl/baz.git
+#+end_example
+
+This will prepend these projects to =vend='s internal list, meaning you can both
+add new projects and override existing ones this way.
+
 * CI Integration
 
 A [[https://github.com/marketplace/actions/common-lisp-testing][Github Action]] is available that utilises =vend=. In the simplest case:

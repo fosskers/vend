@@ -64,4 +64,3 @@
 
 #+nil
 (registry-overrides (relevant-registry-override))
-
