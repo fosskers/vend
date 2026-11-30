@@ -230,6 +230,18 @@ are free to inspect, edit, and remove them as you please.
 [vend] Done.
 #+end_example
 
+You can also fetch dependencies not mentioned in your =.asd= by passing extra
+arguments to =get=:
+
+#+begin_example
+> vend get filepaths
+[vend] Fetching FILEPATHS
+[vend] Done.
+#+end_example
+
+You can combine this with *Custom Registries* (see below) for full control over
+what =vend= fetches.
+
 If during your usage of =vend= you discover a project that fails to resolve,
 please [[https://github.com/fosskers/vend/issues][open an Issue]].
 

@@ -7,6 +7,12 @@
 - Support for `NO_COLOR`. Set to `1`, `true`, or `yes` to disable all coloured output.
 - Support for custom registry overrides. See the README.
 
+#### Changed
+
+- `vend get` can now also accept extra arguments to download specific packages
+  you want generally available in your REPL, even if they aren't in your
+  project's `.asd`.
+
 ## 0.3.3 (2026-04-25)
 
 #### Added
