@@ -121,7 +121,9 @@ a populated `vendored/' directory already."
       (declare (ignore stream obj))
       (assert (= 0 code) nil "Clone failed: ~a" url))))
 
-(defun work (cwd target)
+;; `cwd` is where `vend` is being run from, and `target` is the path to the
+;; `vendored` dir.
+(defun work (cwd target &key focus)
   "Recursively perform a git clone on every detected dependency."
   (let* ((graph    (g:make-graph))
          (cloned   (make-hash-table))
@@ -161,19 +163,27 @@ a populated `vendored/' directory already."
                    (setf (gethash dep cloned) t)
                    (dolist (leaf (unique-leaves (apply #'g:subgraph graph top)))
                      (recurse top leaf))))))
-      (let* ((top  (scan-systems! graph (root-asd-files cwd)))
-             (root (t:transduce (t:comp (t:map #'get-parent)
-                                        #'t:unique)
-                                #'t:first top)))
-        ;; This is the root project directory, so it's already considered "cloned".
-        (setf (gethash root cloned) t)
-        (dolist (leaf (unique-leaves graph))
-          (recurse top leaf))))))
+      (cond ((not focus)
+             (let* ((top  (scan-systems! graph (root-asd-files cwd)))
+                    (root (t:transduce (t:comp (t:map #'get-parent)
+                                               #'t:unique)
+                                       #'t:first top)))
+               ;; This is the root project directory, so it's already considered "cloned".
+               (setf (gethash root cloned) t)
+               (dolist (leaf (unique-leaves graph))
+                 (recurse top leaf))))
+            (t (let ((kw (into-keyword focus)))
+                 (recurse (list kw) kw)))))))
 
-#++
+#+nil
 (let* ((cwd #p"/home/colin/code/common-lisp/vend/")
        (dir (f:ensure-directory (f:join cwd "vendored"))))
   (work cwd dir))
+
+#+nil
+(let* ((cwd #p"/home/colin/code/common-lisp/vend/")
+       (dir (f:ensure-directory (f:join cwd "vendored"))))
+  (work cwd dir :focus "arrow-macros"))
 
 ;; --- Project Initialization --- ;;
 
