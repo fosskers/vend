@@ -1,5 +1,13 @@
 # vend
 
+## Unreleased
+
+#### Added
+
+- `vend test` recognizes the [know][know] unit testing library.
+
+[know]: https://github.com/fosskers/know
+
 ## 0.4.0 (2026-12-01)
 
 #### Added

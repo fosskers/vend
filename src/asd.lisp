@@ -396,7 +396,8 @@ while intelligently catching failures."
                                 (destructuring-bind (name . sys) pair
                                   (let ((deps (depends-from-system sys)))
                                     ;; NOTE: Add support for other testing libraries here.
-                                    (cond ((member :parachute deps)
+                                    (cond ((member :know deps) (know-test (system-name sys)))
+                                          ((member :parachute deps)
                                            (parachute-test (system-name sys)
                                                            (nth 2 (extract-symbol-call-args (getf sys :perform)))))
                                           ((member :clunit2 deps) (clunit2-test (system-name sys)))
@@ -410,6 +411,11 @@ while intelligently catching failures."
                                      #'t:concatenate)
                              #'t:cons (root-asd-files #p"/home/colin/code/common-lisp/alloy/"))))
   (test-invocations systems))
+
+(defun know-test (sys)
+  "Generate the structure of a `know' test from a given system name."
+  (list (format nil "(asdf:load-system :~a)" sys)
+        (format nil "(if (know:run-tests :~a) (uiop:quit 0) (uiop:quit 1))" sys)))
 
 (defun parachute-test (sys pkg)
   "Generate the structure of a parachute test from a given system name."
