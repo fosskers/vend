@@ -17,11 +17,11 @@
                    (t (recurse (cdr ac) (cdr bc))))))
     (recurse (f:components a) (f:components b))))
 
-#++
+#+nil
 (components-less? "trivial-gray-streams.asd" "trivial-gray-streams-test.asd")
-#++
+#+nil
 (components-less? #p"/home/colin/foo" #p"/home/colin/foo/bar")
-#++
+#+nil
 (components-less? #p"/home/colin/foo/bar" #p"/home/colin/foo")
 
 (defun asd-files (dir &key (shallow nil))
@@ -30,7 +30,7 @@
          (uniq (t:transduce (t:unique-by #'f:name) #'t:snoc (directory (f:join dir patt) :resolve-symlinks nil))))
     (sort uniq #'components-less?)))
 
-#++
+#+nil
 (asd-files "./")
 #+nil
 (asd-files "/home/colin/code/common-lisp/transducers/vendored/parachute/")
@@ -47,20 +47,20 @@
                        #'t:concatenate)
                #'t:cons (directory (f:ensure-directory (f:join dir "*/")))))
 
-#++
+#+nil
 (root-asd-files (ext:getcwd))
-#++
+#+nil
 (root-asd-files "/home/colin/code/common-lisp/zauberwald/")
 
-(declaim (ftype (function (string) boolean) comment?))
+(fn comment? (-> string boolean))
 (defun comment? (string)
   "Is the given STRING a comment line?"
   (unless (zerop (length string))
     (char= #\; (char string 0))))
 
-#++
+#+nil
 (comment? "")
-#++
+#+nil
 (comment? "; Hello!")
 
 (defun chipz? (string)
@@ -68,9 +68,10 @@
   (or (string-starts-with? string "#+chipz-system:")
       (string-starts-with? string "#-chipz-system:")))
 
-#++
+#+nil
 (chipz? "#+chipz-system:gray-streams")
 
+(fn string-from-file (-> pathname string))
 (defun string-from-file (path)
   "Preserves newlines but removes whole-line comments."
   (t:transduce (t:comp (t:filter (lambda (line) (not (comment? line))))
@@ -79,7 +80,7 @@
                        #'t:concatenate)
                #'t:string path))
 
-#++
+#+nil
 (string-from-file #p"vend.asd")
 
 (fn systems-from-file (-> pathname list))
@@ -91,7 +92,7 @@
                           (read stream nil :eof))))
                #'t:cons (all-system-strings (string-from-file path))))
 
-#++
+#+nil
 (systems-from-file (car (asd-files "./")))
 
 (defun reader-macro? (chars)
@@ -99,11 +100,11 @@
        (eql #\. (nth 1 chars))
        (eql #\( (nth 2 chars))))
 
-#++
+#+nil
 (reader-macro? (coerce "#.(+ 1 1)" 'list))
-#++
+#+nil
 (reader-macro? (coerce "(+ 1 1)" 'list))
-#++
+#+nil
 (reader-macro? (coerce "" 'list))
 
 (defun other-reader? (chars)
@@ -119,11 +120,11 @@
        (eql #\f (nth 4 chars))
        (eql #\: (nth 5 chars))))
 
-#++
+#+nil
 (asdf-call? (coerce "(asdf:foo)" 'list))
-#++
+#+nil
 (asdf-call? (coerce "(asdf" 'list))
-#++
+#+nil
 (asdf-call? (coerce "(foo)" 'list))
 
 (defun command-asdf-call? (chars)
@@ -203,15 +204,15 @@
            ;; Due to Ironclad's ridiculous ASD file.
            (eql #\newline (aref str (1- ix))))))
 
-#++
+#+nil
 (at-defsystem? "(defsystem :foo)" 0)
-#++
+#+nil
 (at-defsystem? " (defsystem :foo)" 1)
-#++
+#+nil
 (at-defsystem? " (asdf:defsystem :foo)" 1)
-#++
+#+nil
 (at-defsystem? "(push 1 2)" 0)
-#++
+#+nil
 (at-defsystem? "`(defsystem :foo)" 1)
 
 (defun extract-defsystem (str ix)
@@ -231,11 +232,11 @@ to continue from."
           (values (subseq str ix (1+ end))
                   (1+ end)))))))
 
-#++
+#+nil
 (extract-defsystem "(defsystem :foo :depends-on (:a :b :c)) (next)" 0)
-#++
+#+nil
 (extract-defsystem " (defsystem :foo :depends-on (:a :b :c)) (next)" 1)
-#++
+#+nil
 (extract-defsystem "" 0)
 
 (defun all-system-strings (str)
@@ -249,9 +250,9 @@ to continue from."
                      (t (recurse acc (1+ ix))))))
       (nreverse (recurse '() 0)))))
 
-#++
+#+nil
 (all-system-strings "(foo) (defsystem :bar) (push 1 2) (defsystem :baz) t")
-#++
+#+nil
 (all-system-strings "")
 
 ;; FIXME: 2025-08-23 All this kind of sucks. I'd like there to be a more
@@ -298,7 +299,7 @@ succeeding as-is on a given string."
     (coerce (reverse (keep '() (coerce str 'list)))
             'string)))
 
-#++
+#+nil
 (sanitize "(asdf:defsystem :foo
 :long-description #.(+ 1 1)
 :foo (asdf:bar)
@@ -325,15 +326,18 @@ succeeding as-is on a given string."
                                   ;; keyword supported by ASDF.
                                   ((eq :interface kw) nil)
                                   ((eq :feature kw)
-                                   (typecase b
-                                     (list (into-keyword (cadr b)))
-                                     (t    (into-keyword b))))
+                                   (cond
+                                     ;; Not an active feature, so skip.
+                                     ((not (member a *features*)) nil)
+                                     ;; Example: `(:require :dotcl-float)`
+                                     ((listp b) (into-keyword (cadr b)))
+                                     (t (into-keyword b))))
                                   (t (error "Unknown composite dependency declaration: ~a" dep))))))))
-               #'t:snoc
+               #'t:cons
                (getf sexp :depends-on)))
 
-#++
-(depends-from-system (car (sexps-from-file (car (asd-files "/home/colin/code/common-lisp/trial/vendored/com-inuoe-jzon/")))))
+#+nil
+(depends-from-system (car (systems-from-file #p"/home/colin/code/common-lisp/float-features/float-features.asd")))
 
 (defun system-name (sexp)
   (let ((name (nth 1 sexp)))
@@ -344,22 +348,22 @@ succeeding as-is on a given string."
 
 ;; --- Testing Systems --- ;;
 
-#++
+#+nil
 (system-name (car (sexps-from-file (car (asd-files "./")))))
-#++
+#+nil
 (system-name '(defsystem foo))
 
 (defun test-op? (list)
   (and (string-equal "TEST-OP" (symbol-name (car list)))
        (string-equal "TEST-OP" (symbol-name (car (nth 1 list))))))
 
-#++
+#+nil
 (test-op? '(test-op (test-op :foobar)))
 
 (defun extract-test-op (list)
   (nth 1 (nth 1 list)))
 
-#++
+#+nil
 (extract-test-op '(test-op (test-op :foobar)))
 
 (defun extract-symbol-call-args (list)
@@ -368,7 +372,7 @@ succeeding as-is on a given string."
     (when (string-equal "SYMBOL-CALL" (symbol-name (car body)))
       (cdr body))))
 
-#++
+#+nil
 (extract-symbol-call-args '(asdf:test-op (op c) (uiop:symbol-call :parachute :test :org.shirakumo.alloy.test)))
 
 (defun testable-systems (systems)
@@ -406,7 +410,7 @@ while intelligently catching failures."
                        #'t:concatenate)
                #'t:cons (testable-systems systems)))
 
-#++
+#+nil
 (let* ((systems (t:transduce (t:comp (t:map #'systems-from-file)
                                      #'t:concatenate)
                              #'t:cons (root-asd-files #p"/home/colin/code/common-lisp/alloy/"))))
@@ -427,11 +431,6 @@ while intelligently catching failures."
   (uiop:quit code))
 " pkg))))
 
-#++
-(let* ((status (parachute:status (parachute:test :~a)))
-       (code (if (eq :passed status) 0 1)))
-  (uiop:quit code))
-
 (defun asdf-test-system (sys)
   "Just a normal `test-system' call."
   (format nil "(progn (asdf:test-system :~a) (uiop:quit 0))" sys))
@@ -446,12 +445,6 @@ while intelligently catching failures."
     (uiop:quit code)))
 " sys)))
 
-#++
-(multiple-value-bind (status obj foo) (~a:all-tests)
-  (declare (ignore obj foo))
-  (let ((code (if status 0 1)))
-    (uiop:quit code)))
-
 (defun clunit2-test (sys)
   "Generate the structure of a clunit2 test from a given system name."
   (list (format nil "(asdf:load-system :~a)" sys)
@@ -461,7 +454,3 @@ while intelligently catching failures."
   (uiop:quit 0))
 " sys)))
 
-#++
-(handler-bind ((clunit::test-suite-failure (lambda (c) (declare (ignore c)) (uiop:quit 1))))
-  (clunit:run-all-suites :signal-condition-on-fail t :stop-on-fail t)
-  (uiop:quit 0))

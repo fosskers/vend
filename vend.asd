@@ -11,4 +11,11 @@
                              (:file "registry")
                              (:file "asd")
                              (:file "vend"))))
-  :description "Simply vendor your Common Lisp project dependencies.")
+  :description "Simply vendor your Common Lisp project dependencies."
+  :in-order-to ((test-op (test-op :vend/tests))))
+
+(defsystem "vend/tests"
+  :depends-on (:vend :know)
+  :components ((:module "tests" :components ((:file "tests"))))
+  :description "Test system for vend"
+  :perform (test-op (op c) (symbol-call :know :run-tests :vend/tests)))
