@@ -475,6 +475,7 @@ map back to the parent, such that later only one git clone is performed.")
     :jpl-util        "https://github.com/hawkir/cl-jpl-util.git"
     :jsonrpc         "https://github.com/cxxxr/jsonrpc.git"
     :jsown           "https://github.com/madnificent/jsown.git"
+    :know            "https://github.com/fosskers/know.git"
     :lack            "https://github.com/fukamachi/lack.git"
     :lambda-fiddle   "https://codeberg.org/shinmera/lambda-fiddle.git"
     :lambdalite      "https://github.com/Wukix/LambdaLite.git"
