@@ -13,14 +13,15 @@
                            (:feature :dotcl (:require :dotcl-float))))))
     (is (equal '(:trivial-features :documentation-utils)
                (vend::depends-from-system ff))))
-  #+nil
   (let ((jzon '(defsystem #:com.inuoe.jzon
                 :depends-on (#:closer-mop
                              #:flexi-streams
                              (:feature (:not :ecl) #:float-features)
                              #:trivial-gray-streams))))
     (is (equal '(:closer-mop :flexi-streams :float-features :trivial-gray-streams)
-               (vend::depends-from-system jzon)))))
+               (vend::depends-from-system jzon :features '(:sbcl))))
+    (is (equal '(:closer-mop :flexi-streams :trivial-gray-streams)
+               (vend::depends-from-system jzon :features '(:ecl))))))
 
 #+nil
 (run-tests)

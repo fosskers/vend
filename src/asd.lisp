@@ -309,8 +309,9 @@ succeeding as-is on a given string."
 :zoo (uiop/package:symbol-call 1)
 :action asdf:do-it)")
 
-(defun depends-from-system (sexp)
-  "Extract the `:depends-on' list from a sexp, if it has one."
+(defun depends-from-system (sexp &key features)
+  "Extract the `:depends-on' list from a sexp, if it has one. Is able to
+somewhat intelligently include or exclude based on a `:features' clause."
   (t:transduce (t:filter-map
                 (lambda (dep)
                   (etypecase dep
@@ -327,8 +328,19 @@ succeeding as-is on a given string."
                                   ((eq :interface kw) nil)
                                   ((eq :feature kw)
                                    (cond
+                                     ;; FIXME: 2026-12-11 This is weak, as its
+                                     ;; the features list as visible to vend
+                                     ;; running under ECL. When a package is
+                                     ;; loaded through ASDF, it'll be done so
+                                     ;; with the actual target compiler, which
+                                     ;; would have an entirely different set of
+                                     ;; features.
+                                     ((and (listp a)
+                                           (eq :not (car a))
+                                           (not (member (cadr a) features)))
+                                      (into-keyword b))
                                      ;; Not an active feature, so skip.
-                                     ((not (member a *features*)) nil)
+                                     ((not (member a features)) nil)
                                      ;; Example: `(:require :dotcl-float)`
                                      ((listp b) (into-keyword (cadr b)))
                                      (t (into-keyword b))))
