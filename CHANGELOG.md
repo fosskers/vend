@@ -1,6 +1,6 @@
 # vend
 
-## Unreleased
+## 0.4.1 (2026-12-11)
 
 #### Added
 
