@@ -265,17 +265,36 @@ Flags:
 (defun vend/help ()
   (princ +help+))
 
-(defun vend/get (focii)
+(defun extra-get-args (focii-and-flags)
+  "Post-processing of flags to `vend get`."
+  ;; FIXME: 2026-12-12 This could really use generalized CLI flag handling.
+  (let ((features (t:transduce (t:comp (t:drop-while (lambda (item) (not (string= "--features" item))))
+                                       (t:drop 1)
+                                       (t:take-while (lambda (item) (not (string-starts-with? item "--")))))
+                               #'t:cons focii-and-flags))
+        (focii (t:transduce (t:take-while (lambda (item) (not (string= "--features" item))))
+                            #'t:cons focii-and-flags)))
+    (values focii features)))
+
+#+nil
+(extra-get-args '("foo" "bar" "--features" "baz" "aaa"))
+#+nil
+(extra-get-args '("--features" "baz" "foo" "bar" "--apples"))
+#+nil
+(extra-get-args '())
+
+(defun vend/get (focii-and-flags)
   "Download all dependencies."
   (let* ((cwd (ext:getcwd))
          (dir (f:ensure-directory (f:join cwd "vendored")))
          (*colour?* (colour?)))
-    (vlog "Downloading dependencies.")
-    (handler-bind ((error (lambda (c)
-                            (format t "~a~%" c)
-                            (ext:quit 1))))
-      (work cwd dir :focii focii))
-    (vlog "Done.")))
+    (multiple-value-bind (focii features) (extra-get-args focii-and-flags)
+      (vlog "Downloading dependencies.")
+      (handler-bind ((error (lambda (c)
+                              (format t "~a~%" c)
+                              (ext:quit 1))))
+        (work cwd dir :focii focii))
+      (vlog "Done."))))
 
 (defun vend/test (args &key (dir (ext:getcwd)))
   "Run detected test systems."

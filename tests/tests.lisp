@@ -23,5 +23,20 @@
     (is (equal '(:closer-mop :flexi-streams :trivial-gray-streams)
                (vend::depends-from-system jzon :features '(:ecl))))))
 
+(deftest cli-flag-extraction
+  "Without a generalized library, this is a manual process."
+  (multiple-value-bind (focii features)
+      (vend::extra-get-args '("foo" "bar"))
+    (is (equal focii '("foo" "bar")))
+    (is (equal features '())))
+  (multiple-value-bind (focii features)
+      (vend::extra-get-args '("--features" "baz" "apples"))
+    (is (equal focii '()))
+    (is (equal features '("baz" "apples"))))
+  (multiple-value-bind (focii features)
+      (vend::extra-get-args '("foo" "bar" "--features" "baz" "apples"))
+    (is (equal focii '("foo" "bar")))
+    (is (equal features '("baz" "apples")))))
+
 #+nil
-(run-tests)
+(know:run-tests)
