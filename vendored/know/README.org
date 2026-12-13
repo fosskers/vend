@@ -1,0 +1,177 @@
+#+title: Know
+
+Simple unit testing for Common Lisp. =know= is ~200 SLOC and has zero
+dependencies.
+
+* Table of Contents :TOC_5_gh:noexport:
+- [[#usage][Usage]]
+  - [[#imports][Imports]]
+  - [[#assertion-macros][Assertion Macros]]
+    - [[#is][is]]
+    - [[#fails][fails?]]
+    - [[#type][type?]]
+  - [[#defining-tests][Defining Tests]]
+- [[#integrations][Integrations]]
+  - [[#vend][vend]]
+  - [[#asdf][asdf]]
+
+* Usage
+
+The examples here use ~(in-package :know)~ for brevity to allow them to be
+runnable directly in this README, but as mentioned below it's recommended to
+~(:use :know)~ in your own test files.
+
+** Imports
+
+Import =know= via =:use= for direct access to its macros. Know's own test package is
+defined like so:
+
+#+begin_src lisp
+(defpackage know/tests
+  (:use :cl :know))
+(in-package :know/tests)
+#+end_src
+
+** Assertion Macros
+
+While these macros are typically used within a ~(deftest ...)~ form, they can be
+called in a standalone fashion as well for light Lisp interactivity.
+
+*** is
+
+All assertions must be wrapped in an ~is~ call. You can specify any boolean
+expression.
+
+#+begin_src lisp :exports both
+(in-package :know)
+(is (= 1 1))
+#+end_src
+
+#+RESULTS:
+: T
+
+The comparison is not limited to two arguments.
+
+#+begin_src lisp :exports both
+(in-package :know)
+(is (= 1 2 3))
+#+end_src
+
+#+RESULTS:
+: NIL
+
+*** fails?
+
+Assert that some code signals a Condition.
+
+#+begin_src lisp :exports both
+(in-package :know)
+(is (fails? (/ 5 0)))
+#+end_src
+
+#+RESULTS:
+: T
+
+You can provide the expected condition via ~:on~:
+
+#+begin_src lisp :exports both
+(in-package :know)
+(fails? (/ 5 0) :on division-by-zero)
+#+end_src
+
+#+RESULTS:
+: T
+
+*** type?
+
+Assert that an expression evaluated to a certain type.
+
+#+begin_src lisp :exports both
+(in-package :know)
+(is (type? string (string-upcase "hello")))
+#+end_src
+
+#+RESULTS:
+: T
+
+** Defining Tests
+
+Use ~(deftest ...)~ to specify a logical grouping of individual assertions. When
+evaluated, a callable function of the same name is defined which you can run at
+any time, but it is also registered globally within =know= such that all tests can
+be called via ~(run-tests)~.
+
+High-level test results are first printed, followed by verbose comparison
+failures at the bottom.
+
+#+begin_src lisp :results output :exports both
+(in-package :know)
+
+(deftest my-tests
+  "This is a docstring."
+  (is (= 1 1))
+  (is (= 2 (+ 1 2)))
+  (is (= 1 (/ 5 0)))
+  (is (fails? (+ 1 1)))
+  (is (type? string (+ 1 1))))
+
+;; You don't need this line in your own tests. Vend or ASDF will call it
+;; automatically. See the `Integrations' section below.
+(run-tests)
+#+end_src
+
+#+RESULTS:
+#+begin_example
+--- KNOW::MY-TESTS
+  OK : (= 1 1)
+FAIL : (= 2 (+ 1 2))
+FAIL : (= 1 (/ 5 0))
+FAIL : (FAILS? (+ 1 1))
+FAIL : (TYPE? STRING (+ 1 1))
+
+=== Failure Summary
+--- KNOW::MY-TESTS (Assertion Failure)
+original: (= 2 (+ 1 2))
+[0] 2
+==> 2
+[1] (+ 1 2)
+==> 3
+
+--- KNOW::MY-TESTS (Condition Signaled)
+original: (= 1 (/ 5 0))
+  result: arithmetic error DIVISION-BY-ZERO signalled
+Operation was (/ 5 0).
+
+--- KNOW::MY-TESTS (Unexpected Success)
+original: (FAILS? (+ 1 1))
+  result: 2
+
+--- KNOW::MY-TESTS (Type Mismatch)
+original: (TYPE? STRING (+ 1 1))
+  result: 2
+    type: (INTEGER 0 4611686018427387903)
+
+Total: 5 | Passed: 1 | Failed: 4
+#+end_example
+
+* Integrations
+
+** vend
+
+The project management tool [[https://github.com/fosskers/vend][vend]] can detect usage of =know= and will exit with ~1~
+if any tests should fail. This is [[https://github.com/marketplace/actions/common-lisp-testing][useful for CI]].
+
+** asdf
+
+Know's own test system is defined like so:
+
+#+begin_src lisp
+(defsystem "know/tests"
+    :depends-on (:know)
+    :components ((:module "tests" :components ((:file "tests"))))
+    :description "Test system for know"
+    :perform (test-op (op c) (symbol-call :know :run-tests :know/tests)))
+#+end_src
+
+The ~(symbol-call ...)~ line is enough for ASDF to correctly detect and run the
+tests, for instance with an ~(asdf:test-system ...)~ call.
