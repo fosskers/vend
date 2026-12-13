@@ -9,17 +9,17 @@
 
 ;; --- Graph --- ;;
 
-(defun scan-systems! (graph paths)
-  "Given a collection of paths to asd files, extract all their system definitions
-and mutably add them to a given graph. As a return value, yields the keyword
-names of the added systems."
+(defun scan-systems! (graph paths &key features)
+  "Given a collection of paths to asd files, extract all their system
+definitions to then mutably add them and their dependencies to a given graph. As
+a return value, yields the keyword names of the added systems."
   (t:transduce (t:comp #++(t:log (lambda (acc path) (vlog "Reading ~a" path)))
                        (t:map #'systems-from-file)
                        #'t:concatenate
                        (t:map (lambda (sys)
                                 (let ((name (system-name sys)))
                                   (g:add-node! graph name)
-                                  (dolist (dep (depends-from-system sys))
+                                  (dolist (dep (depends-from-system sys :features features))
                                     (g:add-node! graph dep)
                                     (g:add-edge! graph name dep))
                                   name))))
@@ -123,7 +123,7 @@ a populated `vendored/' directory already."
 
 ;; `cwd` is where `vend` is being run from, and `target` is the path to the
 ;; `vendored` dir.
-(defun work (cwd target &key focii)
+(defun work (cwd target &key focii features)
   "Recursively perform a git clone on every detected dependency."
   (let* ((graph    (g:make-graph))
          (cloned   (make-hash-table))
@@ -149,7 +149,7 @@ a populated `vendored/' directory already."
                      ;; particular repo, but perhaps not its dependencies yet.
                      ((probe-file path)
                       (vlog "Fetched  ~a" (bold dep))
-                      (scan-systems! graph (asd-files path)))
+                      (scan-systems! graph (asd-files path) :features features))
                      ;; We don't know of this dependency, but it might be using PIS.
                      ((not url) (let ((deps (getf +pis+ dep)))
                                   (when (null deps)
@@ -159,12 +159,12 @@ a populated `vendored/' directory already."
                      ;; We're clear to attempt a fresh clone.
                      (t (vlog "Fetching ~a" (bold dep))
                         (clone url path)
-                        (scan-systems! graph (asd-files path))))
+                        (scan-systems! graph (asd-files path) :features features)))
                    (setf (gethash dep cloned) t)
                    (dolist (leaf (unique-leaves (apply #'g:subgraph graph top)))
                      (recurse top leaf))))))
       (cond ((null focii)
-             (let* ((top  (scan-systems! graph (root-asd-files cwd)))
+             (let* ((top  (scan-systems! graph (root-asd-files cwd) :features features))
                     (root (t:transduce (t:comp (t:map #'get-parent)
                                                #'t:unique)
                                        #'t:first top)))
@@ -270,7 +270,8 @@ Flags:
   ;; FIXME: 2026-12-12 This could really use generalized CLI flag handling.
   (let ((features (t:transduce (t:comp (t:drop-while (lambda (item) (not (string= "--features" item))))
                                        (t:drop 1)
-                                       (t:take-while (lambda (item) (not (string-starts-with? item "--")))))
+                                       (t:take-while (lambda (item) (not (string-starts-with? item "--"))))
+                                       (t:map #'into-keyword))
                                #'t:cons focii-and-flags))
         (focii (t:transduce (t:take-while (lambda (item) (not (string= "--features" item))))
                             #'t:cons focii-and-flags)))
@@ -278,10 +279,6 @@ Flags:
 
 #+nil
 (extra-get-args '("foo" "bar" "--features" "baz" "aaa"))
-#+nil
-(extra-get-args '("--features" "baz" "foo" "bar" "--apples"))
-#+nil
-(extra-get-args '())
 
 (defun vend/get (focii-and-flags)
   "Download all dependencies."
@@ -293,7 +290,7 @@ Flags:
       (handler-bind ((error (lambda (c)
                               (format t "~a~%" c)
                               (ext:quit 1))))
-        (work cwd dir :focii focii))
+        (work cwd dir :focii focii :features features))
       (vlog "Done."))))
 
 (defun vend/test (args &key (dir (ext:getcwd)))

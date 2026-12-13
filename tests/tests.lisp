@@ -23,6 +23,7 @@
     (is (equal '(:closer-mop :flexi-streams :trivial-gray-streams)
                (vend::depends-from-system jzon :features '(:ecl))))))
 
+;; TODO: 2026-12-14 Remove this if/when I have a more generalized CLI lib.
 (deftest cli-flag-extraction
   "Without a generalized library, this is a manual process."
   (multiple-value-bind (focii features)
@@ -32,11 +33,11 @@
   (multiple-value-bind (focii features)
       (vend::extra-get-args '("--features" "baz" "apples"))
     (is (equal focii '()))
-    (is (equal features '("baz" "apples"))))
+    (is (equal features '(:baz :apples))))
   (multiple-value-bind (focii features)
       (vend::extra-get-args '("foo" "bar" "--features" "baz" "apples"))
     (is (equal focii '("foo" "bar")))
-    (is (equal features '("baz" "apples")))))
+    (is (equal features '(:baz :apples)))))
 
 #+nil
 (know:run-tests)
