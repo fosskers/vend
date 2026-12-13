@@ -1,5 +1,29 @@
 # vend
 
+## Unreleased
+
+#### Added
+
+- `vend get` now accepts a `--features` subflag which can accept any number of
+  space-separated arguments. This list is then used to discriminate on
+  `(:feature ...)` entries within a `.asd` file's `:depends-on` list. For
+  example:
+
+```
+vend get --features ecl
+```
+
+Consider how this would affect the following dependency list:
+
+```lisp
+:depends-on (#:closer-mop
+             #:flexi-streams
+             (:feature (:not :ecl) #:float-features)
+             #:trivial-gray-streams)
+```
+
+In this case, `:float-features` would not be fetched at all.
+
 ## 0.4.1 (2026-12-11)
 
 #### Added

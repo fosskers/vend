@@ -32,6 +32,8 @@ It's time for some peace of mind.
   - [[#vim][Vim]]
 - [[#usage][Usage]]
   - [[#vend-get][vend get]]
+    - [[#one-off-fetches][One-off Fetches]]
+    - [[#--features][--features]]
   - [[#vend-repl][vend repl]]
   - [[#vend-check][vend check]]
   - [[#vend-eval][vend eval]]
@@ -230,6 +232,11 @@ are free to inspect, edit, and remove them as you please.
 [vend] Done.
 #+end_example
 
+If during your usage of =vend= you discover a project that fails to resolve,
+please [[https://github.com/fosskers/vend/issues][open an Issue]].
+
+*** One-off Fetches
+
 You can also fetch dependencies not mentioned in your =.asd= by passing extra
 arguments to =get=:
 
@@ -242,8 +249,23 @@ arguments to =get=:
 You can combine this with *Custom Registries* (see below) for full control over
 what =vend= fetches.
 
-If during your usage of =vend= you discover a project that fails to resolve,
-please [[https://github.com/fosskers/vend/issues][open an Issue]].
+*** --features
+
+Some =.asd= files specify their dependencies conditionally via a =(:feature ...)=
+form:
+
+#+begin_src lisp
+:depends-on (:trivial-features
+             :documentation-utils
+             (:feature :dotcl (:require :dotcl-float)))
+#+end_src
+
+Pass any number of space-separated arguments to =--features= to have these
+dependencies added by =vend get=:
+
+#+begin_example
+vend get --features dotcl
+#+end_example
 
 ** vend repl
 
