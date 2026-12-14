@@ -33,7 +33,7 @@ It's time for some peace of mind.
 - [[#usage][Usage]]
   - [[#vend-get][vend get]]
     - [[#one-off-fetches][One-off Fetches]]
-    - [[#--features][--features]]
+    - [[#--features][=--features=]]
   - [[#vend-repl][vend repl]]
   - [[#vend-check][vend check]]
   - [[#vend-eval][vend eval]]
@@ -249,7 +249,7 @@ arguments to =get=:
 You can combine this with *Custom Registries* (see below) for full control over
 what =vend= fetches.
 
-*** --features
+*** =--features=
 
 Some =.asd= files specify their dependencies conditionally via a =(:feature ...)=
 form:
