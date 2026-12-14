@@ -235,15 +235,18 @@ a populated `vendored/' directory already."
 (defconstant +help+
   "vend - Vendor your Common Lisp dependencies
 
+Usage:
+  vend [COMMAND] [ARGS] [OPTIONS]
+
 Commands:
-  check  [focus] - Check your dependencies for issues
-  eval   [sexps] - Evaluate SEXPs in the current project
-  get    [focus] - Download all project dependencies into 'vendored/'
-  graph  [focus] - Visualise a graph of transitive project dependencies
-  init   [name]  - Create a minimal project skeleton
-  repl   [args]  - Start a Lisp session with only your vendored ASDF systems
-  search [term]  - Search known systems
-  test   [args]  - Run all detected test systems
+  check  [focus]              Check your dependencies for issues
+  eval   [sexps]              Evaluate SEXPs in the current project
+  get    [focus] [--features] Download all project dependencies into 'vendored/'
+  graph  [focus]              Visualise a graph of transitive project dependencies
+  init   [name]               Create a minimal project skeleton
+  repl   [args]               Start a Lisp session with only your vendored ASDF systems
+  search [term]               Search known systems
+  test   [args]               Run all detected test systems
 
 Flags:
   --help    - Display this help message
